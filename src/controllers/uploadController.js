@@ -22,13 +22,22 @@ async function handleUpload(req, res, next) {
     }
 
     const { originalname, size, path: tempPath, mimetype } = req.file;
+    const fs = require('fs');
+    const rejectUpload = (status, payload) => {
+      try {
+        if (fs.existsSync(tempPath)) fs.unlinkSync(tempPath);
+      } catch (cleanupErr) {
+        console.error('[UPLOAD] Failed to remove rejected temporary file:', cleanupErr.message);
+      }
+      return res.status(status).json(payload);
+    };
 
     // ── Validation ──────────────────────────────────────────────────
 
     // MIME type check (browser-provided, not reliable alone)
     const allowedMimes = ['image/gif', 'image/x-gif'];
     if (!allowedMimes.includes(mimetype)) {
-      return res.status(422).json({
+      return rejectUpload(422, {
         error: `Invalid file type: "${mimetype}". Only GIF files are accepted.`,
       });
     }
@@ -36,14 +45,14 @@ async function handleUpload(req, res, next) {
     // Extension check
     const ext = path.extname(originalname).toLowerCase();
     if (ext !== '.gif') {
-      return res.status(422).json({
+      return rejectUpload(422, {
         error: `Invalid file extension "${ext}". Only .gif files are accepted.`,
       });
     }
 
     // Size check (also enforced by multer, but double-checked here)
     if (size > MAX_FILE_SIZE) {
-      return res.status(413).json({
+      return rejectUpload(413, {
         error: `File too large (${formatFileSize(size)}). Maximum allowed size is ${formatFileSize(MAX_FILE_SIZE)}.`,
       });
     }
@@ -51,7 +60,7 @@ async function handleUpload(req, res, next) {
     // Magic bytes check — catches renamed non-GIF files
     const magicResult = validateGIFMagicBytes(tempPath);
     if (!magicResult.valid) {
-      return res.status(422).json({ error: magicResult.reason });
+      return rejectUpload(422, { error: magicResult.reason });
     }
 
     // ── Session Setup ───────────────────────────────────────────────
@@ -60,7 +69,6 @@ async function handleUpload(req, res, next) {
     const sessionDir = createSessionDir(UPLOADS_DIR, sessionId);
 
     // Move the temp file into the session dir with a normalized name
-    const fs = require('fs');
     const destPath = path.join(sessionDir, 'source.gif');
     fs.renameSync(tempPath, destPath);
 
@@ -87,6 +95,15 @@ async function handleUpload(req, res, next) {
       sizeFormatted: formatFileSize(size),
     });
   } catch (err) {
+    // Remove the Multer temporary file on every failed upload path.
+    if (req.file && req.file.path) {
+      const fs = require('fs');
+      try {
+        if (fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+      } catch (cleanupErr) {
+        console.error('[UPLOAD] Failed to remove temporary file:', cleanupErr.message);
+      }
+    }
     next(err);
   }
 }
