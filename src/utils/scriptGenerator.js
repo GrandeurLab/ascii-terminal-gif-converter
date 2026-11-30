@@ -49,10 +49,10 @@ function generatePlaybackScript(frames, options = {}) {
   // Build frame variable declarations using quoted heredocs. Quoted delimiters
   // prevent shell expansion; choose a delimiter that cannot occur as a frame line.
   const frameDeclarations = frames.map((frame, i) => {
-    const lines = String(frame.ascii).split(/\\r?\\n/);
+    const lines = String(frame.ascii).split(/\r?\n/);
     let delimiter = `__ASCII_FRAME_${i}_END__`;
     while (lines.includes(delimiter)) delimiter += '_X';
-    return `FRAME_${i}=$(cat <<'${delimiter}'\\n${frame.ascii}\\n${delimiter}\\n)`;
+    return `FRAME_${i}=$(cat <<'${delimiter}'\n${frame.ascii}\n${delimiter}\n)`;
   });
 
   // Build frame array reference
