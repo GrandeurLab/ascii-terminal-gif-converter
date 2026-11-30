@@ -40,7 +40,7 @@ function generatePlaybackScript(frames, options = {}) {
   const frameCount = frames.length;
   const generatedAt = new Date().toISOString();
   const safeComment = (value, fallback) =>
-    String(value == null ? fallback : value).replace(/[\\r\\n\\x00-\\x1f\\x7f]/g, ' ').slice(0, 200);
+    String(value == null ? fallback : value).replace(/[\r\n\x00-\x1f\x7f]/g, ' ').slice(0, 200);
   const safeGifName = safeComment(gifName, 'animation');
   const safeDensityPreset = safeComment(densityPreset, 'standard');
   const safeAsciiWidth = Number.isFinite(Number(asciiWidth)) ? Math.max(1, Math.min(1000, Number(asciiWidth))) : 80;
@@ -195,7 +195,7 @@ function generateDirectoryScript(frameCount, options = {}) {
 #
 # Usage: ./play_ascii.sh [fps]
 
-FPS="\${1:-${safeDefaultFps}}"
+FPS="\${1:-${defaultFps}}"
 FRAMES_DIR="./frames"
 
 hide_cursor() { printf '\\033[?25l'; }
