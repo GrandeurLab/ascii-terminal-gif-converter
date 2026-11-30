@@ -26,3 +26,5 @@ jobs:
         run: npm install
       - name: Run smoke tests
         run: npm test
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=moderate
