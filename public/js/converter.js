@@ -1,3 +1,5 @@
+import * as gifuct from 'https://esm.sh/gifuct-js@2.1.2';
+
 /**
  * converter.js
  * Core GIF-to-ASCII conversion engine.
@@ -54,19 +56,10 @@ export class GIFConverter {
    * @returns {{ width: number, height: number, frameCount: number }}
    */
   loadFromBuffer(buffer) {
-    // Resolve gifuct-js API regardless of how the UMD module exports
-    const _gifuct = (typeof gifuct !== 'undefined')
-      ? gifuct
-      : window.gifuct;
-
-    if (!_gifuct || typeof _gifuct.parseGIF !== 'function') {
-      throw new Error('gifuct-js library not loaded. Check your internet connection.');
-    }
-
-    const gif = _gifuct.parseGIF(buffer);
+    const gif = gifuct.parseGIF(buffer);
 
     // decompressFrames(gif, buildPatch = true) populates frame.patch with RGBA data
-    this.rawFrames = _gifuct.decompressFrames(gif, true);
+    this.rawFrames = gifuct.decompressFrames(gif, true);
 
     if (!this.rawFrames || this.rawFrames.length === 0) {
       throw new Error('No frames found in GIF. The file may be corrupt or a static image.');
