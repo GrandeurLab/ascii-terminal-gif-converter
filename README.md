@@ -113,6 +113,12 @@ npm start
 
 Open **http://localhost:3000** in your browser.
 
+Run the automated API and GIF decoder smoke test with:
+
+```bash
+npm test
+```
+
 For development with automatic server restarts:
 
 ```bash
