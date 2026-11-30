@@ -32,12 +32,30 @@ async function prepareExport(req, res, next) {
       return res.status(400).json({ error: 'Too many frames (max 500).' });
     }
 
-    // Validate frame structure
-    for (let i = 0; i < Math.min(frames.length, 5); i++) {
-      if (typeof frames[i].ascii !== 'string' || typeof frames[i].delay !== 'number') {
+    // Validate every frame and enforce payload limits before writing files.
+    const MAX_FRAME_CHARS = 200 * 1024;
+    const MAX_TOTAL_FRAME_CHARS = 8 * 1024 * 1024;
+    const MAX_META_CHARS = 16 * 1024;
+    if (JSON.stringify(meta).length > MAX_META_CHARS) {
+      return res.status(413).json({ error: 'Export metadata is too large.' });
+    }
+
+    let totalFrameChars = 0;
+    for (let i = 0; i < frames.length; i++) {
+      const frame = frames[i];
+      if (!frame || typeof frame.ascii !== 'string' ||
+          typeof frame.delay !== 'number' || !Number.isFinite(frame.delay) ||
+          frame.delay < 0 || frame.delay > 60000) {
         return res.status(400).json({
-          error: `Invalid frame structure at index ${i}. Expected { ascii: string, delay: number }.`,
+          error: `Invalid frame structure at index ${i}. Expected { ascii: string, delay: number } with a valid delay.`,
         });
+      }
+      if (frame.ascii.length > MAX_FRAME_CHARS) {
+        return res.status(413).json({ error: `Frame ${i} is too large.` });
+      }
+      totalFrameChars += frame.ascii.length;
+      if (totalFrameChars > MAX_TOTAL_FRAME_CHARS) {
+        return res.status(413).json({ error: 'Total ASCII frame data is too large.' });
       }
     }
 
