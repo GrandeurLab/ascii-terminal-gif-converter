@@ -46,17 +46,17 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Serve frontend for any unmatched route (SPA fallback)
+// Return JSON for unknown API routes before the frontend SPA fallback.
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: 'API endpoint not found' });
+});
+
+// Serve frontend for any unmatched GET route (SPA fallback).
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 // ─── Error Handling ───────────────────────────────────────────────────────────
-
-// 404 handler for API routes
-app.use('/api/*', (req, res) => {
-  res.status(404).json({ error: 'API endpoint not found' });
-});
 
 // Global error handler
 app.use((err, req, res, next) => {
