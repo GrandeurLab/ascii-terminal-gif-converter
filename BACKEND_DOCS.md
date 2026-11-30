@@ -536,16 +536,11 @@ mkdir -p uploads
 
 ---
 
-### `Error: gifuct-js library not loaded`
+### GIF decoder module fails to load
 
-**Cause:** Browser can't load the gifuct-js CDN script.
+**Cause:** The browser cannot retrieve the `gifuct-js@2.1.2` ES module from `https://esm.sh`.
 
-**Fix:** Bundle the library locally:
-```bash
-npm install gifuct-js
-cp node_modules/gifuct-js/dist/gifuct-js.js public/js/vendor/
-```
-Then update the `<script src>` in `index.html`.
+**Check:** Open DevTools → Network and inspect the module request from `public/js/converter.js`. The page loads `app.js` with `type="module"`, so do not restore the old `dist/gifuct-js.js` script path.
 
 ---
 
