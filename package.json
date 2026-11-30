@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
-    "clean": "node -e \"require('fs').rmSync('./uploads', { recursive: true, force: true }); require('fs').mkdirSync('./uploads')\"
+    "clean": "node -e \"require('fs').rmSync('./uploads', { recursive: true, force: true }); require('fs').mkdirSync('./uploads')\""
   },
   "keywords": ["ascii", "gif", "terminal", "animation", "converter"],
   "author": "Laxmikant Patidar (Dev-Hanry)",
