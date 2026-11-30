@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: ascii-terminal-gif-converter
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
