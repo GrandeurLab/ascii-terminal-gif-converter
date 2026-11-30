@@ -85,8 +85,8 @@ function generatePlaybackScript(frames, options = {}) {
 set -euo pipefail
 
 # ── Configuration ─────────────────────────────────────────────────
-OVERRIDE_FPS="${1:-0}"
-MAX_LOOPS="${2:-0}"
+OVERRIDE_FPS="\${1:-0}"
+MAX_LOOPS="\${2:-0}"
 DEFAULT_FPS=${safeDefaultFps}
 
 # ── Terminal utilities ─────────────────────────────────────────────
