@@ -20,7 +20,9 @@ const upload = multer({
     if (allowedMimes.includes(file.mimetype)) {
       cb(null, true);
     } else {
-      cb(new Error(`Invalid MIME type: ${file.mimetype}. Only GIF files are accepted.`));
+      const error = new Error(`Invalid MIME type: ${file.mimetype}. Only GIF files are accepted.`);
+      error.status = 422;
+      cb(error);
     }
   },
 });

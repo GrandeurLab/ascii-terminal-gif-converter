@@ -503,11 +503,14 @@ node -e "setInterval(() => console.log(process.memoryUsage()), 5000)" &
 
 ### Diagnose gifuct-js Errors
 
-If the browser console shows gifuct-js errors:
-1. Open DevTools → Console
-2. Check for `gifuct is not defined` → CDN load failure (check network)
-3. Check for `No frames found` → GIF has no animation (try a different file)
-4. Check for `magic bytes mismatch` → file is not actually a GIF
+The browser imports `gifuct-js@2.1.2` as an ES module from `https://esm.sh` in `public/js/converter.js`. The old `dist/gifuct-js.js` script path is not used.
+
+1. Open DevTools → Console and Network.
+2. Check whether the `esm.sh` module request succeeds.
+3. Check for `No frames found` → the GIF is static or corrupt.
+4. Check for `magic bytes mismatch` → the uploaded file is not actually a GIF.
+
+The automated test suite also parses a small two-frame GIF with the pinned `gifuct-js` package. This checks the decoder API, but it does not replace a browser test of the CDN request.
 
 ---
 
@@ -533,16 +536,11 @@ mkdir -p uploads
 
 ---
 
-### `Error: gifuct-js library not loaded`
+### GIF decoder module fails to load
 
-**Cause:** Browser can't load the gifuct-js CDN script.
+**Cause:** The browser cannot retrieve the `gifuct-js@2.1.2` ES module from `https://esm.sh`.
 
-**Fix:** Bundle the library locally:
-```bash
-npm install gifuct-js
-cp node_modules/gifuct-js/dist/gifuct-js.js public/js/vendor/
-```
-Then update the `<script src>` in `index.html`.
+**Check:** Open DevTools → Network and inspect the module request from `public/js/converter.js`. The page loads `app.js` with `type="module"`, so do not restore the old `dist/gifuct-js.js` script path.
 
 ---
 

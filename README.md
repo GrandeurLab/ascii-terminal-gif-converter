@@ -113,6 +113,12 @@ npm start
 
 Open **http://localhost:3000** in your browser.
 
+Run the automated API and GIF decoder smoke test with:
+
+```bash
+npm test
+```
+
 For development with automatic server restarts:
 
 ```bash
@@ -129,6 +135,18 @@ The application currently uses these environment variables:
 | `NODE_ENV` | — | Set to `production` to disable development request logging. |
 
 No environment file is required for the default local setup.
+
+## Deploy to Render
+
+This repository includes a `render.yaml` Blueprint for a free Node.js web service.
+
+1. Push the deployment branch to GitHub.
+2. In Render, select **New → Blueprint** and connect this repository.
+3. Select the `fix/pre-deployment-hardening` branch while its pull request is still unmerged, or use `main` after the pull request is merged.
+4. Review the service settings. Render reads the build command, start command and health-check path from `render.yaml`.
+5. After deployment, open `/api/health` on the Render service URL. A healthy service returns JSON with `"status": "ok"`.
+
+**Storage note:** the free service uses temporary local storage. Uploaded GIFs and generated exports can be lost when the instance restarts or redeploys. This is acceptable for short-lived demo sessions, but use persistent storage before relying on long-term file retention.
 
 ## Usage
 
@@ -243,6 +261,7 @@ ascii-terminal-gif-converter/
 | Package | Purpose |
 |---|---|
 | `nodemon` | Automatic server restart during development |
+| `gifuct-js` | Decoder API used by the automated GIF fixture test; the browser loads the same version as an ES module |
 
 ## API reference
 
@@ -286,7 +305,7 @@ This is a portfolio project, not a hardened production file-processing service. 
 - Conversion happens primarily in the browser, so very large or complex GIFs can still consume significant client CPU/memory.
 - Server-side export sessions are temporary.
 - Webcam ASCII mode is still marked **BETA**.
-- The project does not currently include automated tests or a CI workflow.
+- The repository includes API-level smoke tests and a GitHub Actions CI workflow. Browser-level conversion and preview interactions still need a manual browser check.
 
 ## Documentation
 
