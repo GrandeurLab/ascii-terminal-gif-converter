@@ -6,9 +6,16 @@
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
-    "clean": "node -e \"require('fs').rmSync('./uploads', { recursive: true, force: true }); require('fs').mkdirSync('./uploads')\""
+    "clean": "node -e \"require('fs').rmSync('./uploads', { recursive: true, force: true }); require('fs').mkdirSync('./uploads')\"",
+    "test": "node --test"
   },
-  "keywords": ["ascii", "gif", "terminal", "animation", "converter"],
+  "keywords": [
+    "ascii",
+    "gif",
+    "terminal",
+    "animation",
+    "converter"
+  ],
   "author": "Laxmikant Patidar (Dev-Hanry)",
   "license": "MIT",
   "dependencies": {
@@ -18,7 +25,8 @@
     "uuid": "^9.0.0"
   },
   "devDependencies": {
-    "nodemon": "^3.0.1"
+    "nodemon": "^3.0.1",
+    "gifuct-js": "^2.1.2"
   },
   "engines": {
     "node": ">=16.0.0"
